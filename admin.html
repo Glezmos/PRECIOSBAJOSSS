@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Precios Bajos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #F6D68D;
+            --secondary: #E8C46A;
+            --accent: #2EC4B6;
+            --text: #2C3E50;
+            --light: #F9F9F9;
+            --dark: #1A1A1A;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .admin-header {
+            background: var(--primary);
+            color: var(--text);
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--accent);
+        }
+        
+        .admin-header h1 {
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .admin-header h1 i {
+            color: var(--accent);
+        }
+        
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .admin-nav {
+            background: var(--secondary);
+            padding: 0;
+        }
+        
+        .admin-tabs {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        
+        .admin-tab {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 20px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            font-weight: 600;
+        }
+        
+        .admin-tab:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .admin-tab.active {
+            background: var(--accent);
+            color: white;
+            border-bottom-color: var(--warning);
+        }
+        
+        .admin-content {
+            padding: 30px;
+            min-height: 600px;
+            background: var(--light);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .form-section h3 {
+            color: var(--text);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+        
+        .image-upload {
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        .image-upload:hover {
+            border-color: var(--accent);
+            background: #f0f0f0;
+        }
+        
+        .image-upload i {
+            font-size: 48px;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+        
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            border: 2px solid var(--primary);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #25a99a;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .product-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 2px solid var(--primary);
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 14px;
+            flex: 1;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .action-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            border-color: var(--accent);
+        }
+        
+        .action-card i {
+            font-size: 48px;
+            color: var(--accent);
+            margin-bottom: 15px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        .uploaded-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .uploaded-image {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+        
+        .uploaded-image img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        .image-actions {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            gap: 5px;
+        }
+        
+        .categories-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .category-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--accent);
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .category-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .subcategories-list {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+        
+        .subcategory-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .order-history {
+            margin-top: 20px;
+        }
+        
+        .order-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .order-table th,
+        .order-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .order-table th {
+            background: var(--primary);
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        .order-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .import-export {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .import-export-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .file-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .file-input:hover {
+            border-color: var(--accent);
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
+            
+            .admin-tab {
+                min-width: 100%;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .import-export {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-store"></i> Panel de Administración - Precios Bajos</h1>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+        
+        <nav class="admin-nav">
+            <ul class="admin-tabs">
+                <li class="admin-tab active" data-tab="dashboard">Dashboard</li>
+                <li class="admin-tab" data-tab="categories">Gestión de Categorías</li>
+                <li class="admin-tab" data-tab="products">Gestión de Productos</li>
+                <li class="admin-tab" data-tab="orders">Historial de Pedidos</li>
+                <li class="admin-tab" data-tab="import-export">Importar/Exportar</li>
+            </ul>
+        </nav>
+        
+        <div class="admin-content">
+            <!-- Dashboard -->
+            <div class="tab-content active" id="dashboard">
+                <h2>Dashboard Principal</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalCategories">0</div>
+                        <div class="stat-label">Pasillos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalSubcategories">0</div>
+                        <div class="stat-label">Subcategorías</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalProducts">0</div>
+                        <div class="stat-label">Productos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="outOfStock">0</div>
+                        <div class="stat-label">Productos Agotados</div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <div class="action-card" onclick="switchTab('categories')">
+                        <i class="fas fa-list"></i>
+                        <h3>Gestionar Categorías</h3>
+                        <p>Agregar o editar pasillos y subcategorías</p>
+                    </div>
+                    <div class="action-card" onclick="switchTab('products')">
+                        <i class="fas fa-boxes"></i>
+                        <h3>Gestionar Productos</h3>
+                        <p>Agregar, editar o eliminar productos</p>
+                    </div>
+                    <div class="action-card" onclick="switchTab('import-export')">
+                        <i class="fas fa-file-excel"></i>
+                        <h3>Importar/Exportar</h3>
+                        <p>Gestionar inventario con Excel</p>
+                    </div>
+                    <div class="action-card" onclick="switchTab('orders')">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>Ver Pedidos</h3>
+                        <p>Revisar historial de pedidos</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gestión de Categorías -->
+            <div class="tab-content" id="categories">
+                <h2>Gestión de Categorías</h2>
+                <div class="form-grid">
+                    <div class="form-section">
+                        <h3><i class="fas fa-plus-circle"></i> Agregar Pasillo</h3>
+                        <div class="form-group">
+                            <label>Nombre del Pasillo</label>
+                            <input type="text" class="form-control" id="newCategoryName" placeholder="Ej: Limpieza del Hogar">
+                        </div>
+                        <div class="form-group">
+                            <label>Imagen del Pasillo</label>
+                            <div class="image-upload" onclick="document.getElementById('categoryImage').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Haz clic para subir imagen</p>
+                                <img id="categoryPreview" class="image-preview">
+                                <input type="file" id="categoryImage" accept="image/*" style="display: none;" onchange="previewImage(this, 'categoryPreview')">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="addCategory()">
+                            <i class="fas fa-save"></i> Agregar Pasillo
+                        </button>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3><i class="fas fa-folder-plus"></i> Agregar Subcategoría</h3>
+                        <div class="form-group">
+                            <label>Pasillo Principal</label>
+                            <select class="form-control" id="parentCategory">
+                                <option value="">Selecciona un pasillo</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre de Subcategoría</label>
+                            <input type="text" class="form-control" id="newSubcategoryName" placeholder="Ej: Detergentes">
+                        </div>
+                        <div class="form-group">
+                            <label>Imagen de Subcategoría</label>
+                            <div class="image-upload" onclick="document.getElementById('subcategoryImage').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Haz clic para subir imagen</p>
+                                <img id="subcategoryPreview" class="image-preview">
+                                <input type="file" id="subcategoryImage" accept="image/*" style="display: none;" onchange="previewImage(this, 'subcategoryPreview')">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="addSubcategory()">
+                            <i class="fas fa-save"></i> Agregar Subcategoría
+                        </button>
+                    </div>
+                </div>
+                
+                <h3>Pasillos y Subcategorías Existentes</h3>
+                <div class="categories-list" id="categoriesList">
+                    <!-- Las categorías se cargarán aquí -->
+                </div>
+            </div>
+            
+            <!-- Gestión de Productos -->
+            <div class="tab-content" id="products">
+                <h2>Gestión de Productos</h2>
+                <div class="form-grid">
+                    <div class="form-section">
+                        <h3><i class="fas fa-plus"></i> Agregar Producto</h3>
+                        <div class="form-group">
+                            <label>Nombre del Producto</label>
+                            <input type="text" class="form-control" id="productName" placeholder="Ej: Detergente en polvo 1kg">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="form-control" id="productDescription" placeholder="Descripción del producto" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <select class="form-control" id="productCategory">
+                                <option value="">Selecciona una categoría</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subcategoría</label>
+                            <select class="form-control" id="productSubcategory">
+                                <option value="">Selecciona una subcategoría</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label>Precio Actual ($)</label>
+                            <input type="number" class="form-control" id="productPrice" placeholder="25.50" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Precio Original ($) - Opcional</label>
+                            <input type="number" class="form-control" id="productOriginalPrice" placeholder="28.00" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Stock</label>
+                            <input type="number" class="form-control" id="productStock" placeholder="50" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Imagen del Producto</label>
+                            <div class="image-upload" onclick="document.getElementById('productImage').click()">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Haz clic para subir imagen</p>
+                                <img id="productPreview" class="image-preview">
+                                <input type="file" id="productImage" accept="image/*" style="display: none;" onchange="previewImage(this, 'productPreview')">
+                            </div>
+                        </div>
+                        <button class="btn btn-success" onclick="addProduct()">
+                            <i class="fas fa-save"></i> Agregar Producto
+                        </button>
+                    </div>
+                </div>
+                
+                <h3>Productos Existentes</h3>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Los productos se cargarán aquí -->
+                </div>
+            </div>
+            
+            <!-- Historial de Pedidos -->
+            <div class="tab-content" id="orders">
+                <h2><i class="fas fa-clipboard-list"></i> Historial de Pedidos</h2>
+                <div class="order-history">
+                    <table class="order-table">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Productos</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <tr>
+                                <td>01/12/2023</td>
+                                <td>+52 720 718 2202</td>
+                                <td>Detergente x2, Suavizante x1</td>
+                                <td>$73.00</td>
+                                <td><span style="color: var(--success);">Completado</span></td>
+                            </tr>
+                            <tr>
+                                <td>30/11/2023</td>
+                                <td>+52 722 123 4567</td>
+                                <td>Aceite x1, Arroz x2</td>
+                                <td>$156.50</td>
+                                <td><span style="color: var(--success);">Completado</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Importar/Exportar -->
+            <div class="tab-content" id="import-export">
+                <h2><i class="fas fa-file-excel"></i> Importar/Exportar Inventario</h2>
+                <div class="import-export">
+                    <div class="import-export-card">
+                        <h3><i class="fas fa-download"></i> Exportar Inventario</h3>
+                        <p>Descarga tu inventario actual en formato Excel</p>
+                        <button class="btn btn-primary" onclick="exportInventory()">
+                            <i class="fas fa-file-excel"></i> Exportar a Excel
+                        </button>
+                    </div>
+                    
+                    <div class="import-export-card">
+                        <h3><i class="fas fa-upload"></i> Importar Inventario</h3>
+                        <p>Sube un archivo Excel para actualizar tu inventario</p>
+                        <div class="file-input" onclick="document.getElementById('importFile').click()">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 48px; margin-bottom: 10px;"></i>
+                            <p>Haz clic para seleccionar archivo Excel</p>
+                            <input type="file" id="importFile" accept=".xlsx,.xls" style="display: none;" onchange="handleFileSelect(this)">
+                        </div>
+                        <button class="btn btn-success" onclick="importInventory()">
+                            <i class="fas fa-upload"></i> Importar Inventario
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-section" style="margin-top: 30px;">
+                    <h3><i class="fas fa-info-circle"></i> Formato del Archivo Excel</h3>
+                    <p>El archivo Excel debe contener las siguientes columnas:</p>
+                    <ul style="margin: 15px 0; padding-left: 20px;">
+                        <li><strong>pasillo</strong> - Nombre del pasillo</li>
+                        <li><strong>subcarpeta</strong> - Nombre de la subcategoría</li>
+                        <li><strong>producto</strong> - Nombre del producto</li>
+                        <li><strong>descripcion</strong> - Descripción del producto</li>
+                        <li><strong>precio_minimo_mxn</strong> - Precio actual</li>
+                        <li><strong>precio_maximo_mxn</strong> - Precio original (opcional)</li>
+                        <li><strong>stock</strong> - Cantidad en inventario</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let storeData = {};
+        let editingProductId = null;
+        let editingCategoryId = null;
+        let editingSubcategoryId = null;
+
+        // Cargar datos al iniciar
+        function loadStoreData() {
+            const savedData = localStorage.getItem('preciosBajosData');
+            if (savedData) {
+                storeData = JSON.parse(savedData);
+                updateDashboardStats();
+                renderCategoriesList();
+                renderProductsGrid();
+                populateCategoryDropdowns();
+            } else {
+                alert('No se encontraron datos. Redirigiendo a la tienda...');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Guardar datos
+        function saveStoreData() {
+            localStorage.setItem('preciosBajosData', JSON.stringify(storeData));
+            updateDashboardStats();
+        }
+
+        // Actualizar estadísticas del dashboard
+        function updateDashboardStats() {
+            const totalCategories = storeData.categories.length;
+            const totalSubcategories = storeData.categories.reduce((total, category) => 
+                total + category.subcategories.length, 0);
+            const totalProducts = storeData.products.length;
+            const outOfStock = storeData.products.filter(product => product.stock <= 0).length;
+
+            document.getElementById('totalCategories').textContent = totalCategories;
+            document.getElementById('totalSubcategories').textContent = totalSubcategories;
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('outOfStock').textContent = outOfStock;
+        }
+
+        // Cambio de pestañas
+        function switchTab(tabName) {
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Vista previa de imágenes
+        function previewImage(input, previewId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById(previewId);
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Agregar categoría
+        function addCategory() {
+            const name = document.getElementById('newCategoryName').value;
+            const image = document.getElementById('categoryPreview').src;
+
+            if (!name) {
+                alert('Por favor ingresa un nombre para el pasillo');
+                return;
+            }
+
+            const newCategory = {
+                id: Date.now(),
+                name: name,
+                image: image || 'https://via.placeholder.com/150/F6D68D/2C3E50?text=Pasillo',
+                subcategories: []
+            };
+
+            storeData.categories.push(newCategory);
+            saveStoreData();
+            renderCategoriesList();
+            populateCategoryDropdowns();
+            
+            // Limpiar formulario
+            document.getElementById('newCategoryName').value = '';
+            document.getElementById('categoryPreview').style.display = 'none';
+            
+            alert('Pasillo agregado exitosamente');
+        }
+
+        // Agregar subcategoría
+        function addSubcategory() {
+            const parentId = parseInt(document.getElementById('parentCategory').value);
+            const name = document.getElementById('newSubcategoryName').value;
+            const image = document.getElementById('subcategoryPreview').src;
+
+            if (!parentId || !name) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            const parentCategory = storeData.categories.find(cat => cat.id === parentId);
+            if (parentCategory) {
+                const newSubcategory = {
+                    id: Date.now(),
+                    name: name,
+                    image: image || 'https://via.placeholder.com/150/F6D68D/2C3E50?text=Subcategoría',
+                    products: []
+                };
+
+                parentCategory.subcategories.push(newSubcategory);
+                saveStoreData();
+                renderCategoriesList();
+                populateCategoryDropdowns();
+                
+                // Limpiar formulario
+                document.getElementById('newSubcategoryName').value = '';
+                document.getElementById('subcategoryPreview').style.display = 'none';
+                
+                alert('Subcategoría agregada exitosamente');
+            }
+        }
+
+        // Agregar producto
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const description = document.getElementById('productDescription').value;
+            const categoryId = parseInt(document.getElementById('productCategory').value);
+            const subcategoryId = parseInt(document.getElementById('productSubcategory').value);
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const originalPrice = parseFloat(document.getElementById('productOriginalPrice').value) || null;
+            const stock = parseInt(document.getElementById('productStock').value);
+            const image = document.getElementById('productPreview').src;
+
+            if (!name || !description || !categoryId || !subcategoryId || !price || stock === undefined) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+
+            // Encontrar la categoría y subcategoría
+            const category = storeData.categories.find(cat => cat.id === categoryId);
+            const subcategory = category.subcategories.find(sub => sub.id === subcategoryId);
+
+            const newProduct = {
+                id: Date.now(),
+                code: `PROD-${Date.now().toString().slice(-6)}`,
+                name: name,
+                description: description,
+                price: price,
+                originalPrice: originalPrice,
+                stock: stock,
+                image: image || 'https://via.placeholder.com/300/F6D68D/2C3E50?text=Producto',
+                categoryId: categoryId,
+                subcategoryId: subcategoryId
+            };
+
+            // Agregar producto a la subcategoría y al array plano
+            subcategory.products.push(newProduct);
+            storeData.products.push(newProduct);
+            saveStoreData();
+            renderProductsGrid();
+            
+            // Limpiar formulario
+            clearProductForm();
+            
+            alert('Producto agregado exitosamente');
+        }
+
+        // Editar producto
+        function editProduct(productId) {
+            const product = storeData.products.find(p => p.id === productId);
+            if (product) {
+                editingProductId = productId;
+                
+                // Llenar formulario con datos del producto
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productDescription').value = product.description;
+                document.getElementById('productCategory').value = product.categoryId;
+                document.getElementById('productSubcategory').value = product.subcategoryId;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productOriginalPrice').value = product.originalPrice || '';
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('productPreview').src = product.image;
+                document.getElementById('productPreview').style.display = 'block';
+                
+                // Cambiar texto del botón
+                document.querySelector('#products .btn-success').innerHTML = '<i class="fas fa-save"></i> Actualizar Producto';
+                
+                // Scroll al formulario
+                document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Actualizar producto
+        function updateProduct() {
+            const product = storeData.products.find(p => p.id === editingProductId);
+            if (product) {
+                product.name = document.getElementById('productName').value;
+                product.description = document.getElementById('productDescription').value;
+                product.categoryId = parseInt(document.getElementById('productCategory').value);
+                product.subcategoryId = parseInt(document.getElementById('productSubcategory').value);
+                product.price = parseFloat(document.getElementById('productPrice').value);
+                product.originalPrice = parseFloat(document.getElementById('productOriginalPrice').value) || null;
+                product.stock = parseInt(document.getElementById('productStock').value);
+                product.image = document.getElementById('productPreview').src;
+
+                saveStoreData();
+                renderProductsGrid();
+                clearProductForm();
+                alert('Producto actualizado exitosamente');
+            }
+        }
+
+        // Eliminar producto
+        function deleteProduct(productId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                // Eliminar de products array
+                storeData.products = storeData.products.filter(p => p.id !== productId);
+                
+                // Eliminar de la subcategoría
+                storeData.categories.forEach(category => {
+                    category.subcategories.forEach(subcategory => {
+                        subcategory.products = subcategory.products.filter(p => p.id !== productId);
+                    });
+                });
+                
+                saveStoreData();
+                renderProductsGrid();
+                alert('Producto eliminado exitosamente');
+            }
+        }
+
+        // Eliminar categoría
+        function deleteCategory(categoryId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este pasillo? Se eliminarán todas sus subcategorías y productos.')) {
+                storeData.categories = storeData.categories.filter(cat => cat.id !== categoryId);
+                // Actualizar products array
+                storeData.products = storeData.products.filter(p => p.categoryId !== categoryId);
+                saveStoreData();
+                renderCategoriesList();
+                populateCategoryDropdowns();
+                renderProductsGrid();
+                alert('Pasillo eliminado exitosamente');
+            }
+        }
+
+        // Eliminar subcategoría
+        function deleteSubcategory(categoryId, subcategoryId) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta subcategoría? Se eliminarán todos sus productos.')) {
+                const category = storeData.categories.find(cat => cat.id === categoryId);
+                if (category) {
+                    category.subcategories = category.subcategories.filter(sub => sub.id !== subcategoryId);
+                    // Actualizar products array
+                    storeData.products = storeData.products.filter(p => p.subcategoryId !== subcategoryId);
+                    saveStoreData();
+                    renderCategoriesList();
+                    populateCategoryDropdowns();
+                    renderProductsGrid();
+                    alert('Subcategoría eliminada exitosamente');
+                }
+            }
+        }
+
+        // Limpiar formulario de producto
+        function clearProductForm() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productSubcategory').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productOriginalPrice').value = '';
+            document.getElementById('productStock').value = '';
+            document.getElementById('productPreview').style.display = 'none';
+            editingProductId = null;
+            document.querySelector('#products .btn-success').innerHTML = '<i class="fas fa-save"></i> Agregar Producto';
+        }
+
+        // Renderizar lista de categorías
+        function renderCategoriesList() {
+            const container = document.getElementById('categoriesList');
+            container.innerHTML = '';
+
+            storeData.categories.forEach(category => {
+                const categoryCard = document.createElement('div');
+                categoryCard.className = 'category-card';
+                categoryCard.innerHTML = `
+                    <div class="category-header">
+                        <h4>${category.name}</h4>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCategory(${category.id})">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                    <img src="${category.image}" alt="${category.name}" class="category-image">
+                    <div class="subcategories-list">
+                        ${category.subcategories.map(sub => `
+                            <div class="subcategory-item">
+                                <div>
+                                    <strong>${sub.name}</strong>
+                                    <br>
+                                    <small>${sub.products.length} productos</small>
+                                </div>
+                                <button class="btn btn-danger btn-sm" onclick="deleteSubcategory(${category.id}, ${sub.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(categoryCard);
+            });
+        }
+
+        // Renderizar grid de productos
+        function renderProductsGrid() {
+            const container = document.getElementById('productsGrid');
+            container.innerHTML = '';
+
+            storeData.products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}" class="product-image">
+                    <h4>${product.name}</h4>
+                    <p><strong>Código:</strong> ${product.code}</p>
+                    <p><strong>Precio:</strong> $${product.price.toFixed(2)}</p>
+                    ${product.originalPrice ? `<p><strong>Precio Original:</strong> $${product.originalPrice.toFixed(2)}</p>` : ''}
+                    <p><strong>Stock:</strong> ${product.stock}</p>
+                    <p><strong>Estado:</strong> ${product.stock > 0 ? '<span style="color: var(--success);">Disponible</span>' : '<span style="color: var(--danger);">Agotado</span>'}</p>
+                    <div class="product-actions">
+                        <button class="btn btn-warning btn-sm" onclick="editProduct(${product.id})">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteProduct(${product.id})">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                `;
+                container.appendChild(productCard);
+            });
+        }
+
+        // Llenar dropdowns de categorías
+        function populateCategoryDropdowns() {
+            const parentCategory = document.getElementById('parentCategory');
+            const productCategory = document.getElementById('productCategory');
+            
+            parentCategory.innerHTML = '<option value="">Selecciona un pasillo</option>';
+            productCategory.innerHTML = '<option value="">Selecciona una categoría</option>';
+            
+            storeData.categories.forEach(category => {
+                parentCategory.innerHTML += `<option value="${category.id}">${category.name}</option>`;
+                productCategory.innerHTML += `<option value="${category.id}">${category.name}</option>`;
+            });
+
+            // Actualizar subcategorías cuando cambie la categoría
+            productCategory.addEventListener('change', function() {
+                const categoryId = parseInt(this.value);
+                const productSubcategory = document.getElementById('productSubcategory');
+                productSubcategory.innerHTML = '<option value="">Selecciona una subcategoría</option>';
+                
+                if (categoryId) {
+                    const category = storeData.categories.find(cat => cat.id === categoryId);
+                    category.subcategories.forEach(sub => {
+                        productSubcategory.innerHTML += `<option value="${sub.id}">${sub.name}</option>`;
+                    });
+                }
+            });
+        }
+
+        // Exportar inventario
+        function exportInventory() {
+            // En una implementación real, esto generaría un archivo Excel
+            alert('Funcionalidad de exportación a Excel - En desarrollo');
+        }
+
+        // Importar inventario
+        function importInventory() {
+            // En una implementación real, esto procesaría un archivo Excel
+            alert('Funcionalidad de importación desde Excel - En desarrollo');
+        }
+
+        // Manejar selección de archivo
+        function handleFileSelect(input) {
+            const file = input.files[0];
+            if (file) {
+                alert(`Archivo seleccionado: ${file.name}`);
+            }
+        }
+
+        // Cerrar sesión
+        function logout() {
+            if (confirm('¿Estás seguro de que quieres cerrar sesión?')) {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStoreData();
+            
+            // Event listeners para las pestañas
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.getAttribute('data-tab'));
+                });
+            });
+
+            // Manejar envío de formulario de producto
+            document.querySelector('#products .btn-success').addEventListener('click', function(e) {
+                if (editingProductId) {
+                    updateProduct();
+                } else {
+                    addProduct();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
